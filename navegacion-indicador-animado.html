@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Navegacion Indicador Animado</title>
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    </head>
+    <body x-data="component">
+        <div class="shadow-md">
+            <div class="container px-6 mx-auto">
+                <nav class="flex items-center justify-center isolate relative" x-ref="nav">
+                    <template x-for="(restaurant, index) in restaurants">
+                        <a
+                            href="#"
+                            class="h-20 flex items-center justify-center p-6 relative z-20"
+                            x-on:mouseenter="mouseenter"
+                            x-on:mouseleave="mouseleave"
+                            x-bind:data-index="index + 1"
+                        >
+                            <span x-text="restaurant.name"></span>
+                        </a>
+                    </template>
+
+                    <div
+                        class="fixed bg-red-500 squircle z-10 transition-all duration-500 ease-[linear(0,0.029_1.6%,0.123_3.5%,0.651_10.6%,0.862_14.1%,1.002_17.7%,1.046_19.6%,1.074_21.6%,1.087_23.9%,1.086_26.6%,1.014_38.5%,0.994_46.3%,1)]"
+                        x-ref="indicator"
+                    ></div>
+                </nav>
+            </div>
+        </div>
+
+        <style>
+            @supports (corner-shape: squircle) {
+                .squircle {
+                    border-radius: 40px;
+                    corner-shape: squircle;
+                }
+            }
+        </style>
+
+        <script type="module">
+            import Alpine from "./node_modules/alpinejs/dist/module.esm.js";
+
+            document.addEventListener("alpine:init", () => {
+                Alpine.data("component", () => ({
+                    restaurants: [
+                        { name: "Central", active: true },
+                        { name: "Maido", active: false },
+                        { name: "Astrid y Gastón", active: false },
+                        { name: "La Mar", active: false },
+                        { name: "El Mercado", active: false },
+                        { name: "Panchita", active: false },
+                    ],
+
+                    activeIndex: 1,
+
+                    init() {
+                        this.$nextTick(() => {
+                            this.assignPositionToIndicator(this.activeIndex);
+                        });
+                    },
+
+                    assignPositionToIndicator(index) {
+                        let item = this.$refs.nav.querySelector(`a:nth-of-type(${index})`);
+                        let itemBoundaries = item.getBoundingClientRect();
+
+                        const indicatorStyles = {
+                            width: `${itemBoundaries.width - 20}px`,
+                            height: `${itemBoundaries.height - 20}px`,
+                            top: `${itemBoundaries.top + 10}px`,
+                            // bottom: `${itemBoundaries.bottom}px`,
+                            left: `${itemBoundaries.x + 10}px`,
+                            // right: `${itemBoundaries.right}px`,
+                        };
+                        Object.assign(this.$refs.indicator.style, indicatorStyles);
+                    },
+
+                    mouseenter() {
+                        this.assignPositionToIndicator(this.$el.dataset.index);
+                    },
+
+                    mouseleave() {
+                        this.assignPositionToIndicator(this.activeIndex);
+                    },
+                }));
+            });
+
+            Alpine.start();
+        </script>
+    </body>
+</html>
